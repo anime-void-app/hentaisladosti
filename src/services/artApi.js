@@ -117,8 +117,8 @@ async function fetchFromDanbooru({ tags = [], nsfw = true, page = 1 }) {
       description: p.tag_string_copyright
         ? `Фандом: ${p.tag_string_copyright.replace(/_/g, ' ')}`
         : '',
-      imageUrl: p.large_file_url || p.file_url,
-      fullUrl: p.file_url,
+      imageUrl: p.preview_file_url || p.large_file_url || p.file_url,
+      fullUrl: p.large_file_url || p.file_url,
       likes: p.fav_count || p.score || 0,
       createdAt: p.created_at || new Date().toISOString(),
     }));

@@ -88,7 +88,7 @@ export default function LightboxModal({
 
         <div className="flex flex-1 items-center justify-center bg-[#07070c] p-4 lg:max-h-[92vh]">
           <img
-            src={art.imageUrl}
+            src={art.fullUrl || art.imageUrl}
             alt={art.title}
             className="max-h-[60vh] w-auto rounded-lg object-contain lg:max-h-[85vh]"
           />
