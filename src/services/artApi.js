@@ -1,16 +1,34 @@
 export const CHARACTERS = [
-  { id: '', label: 'Топ недели', query: '', waifuTag: 'waifu' },
-  { id: 'raiden-shogun', label: 'Raiden Shogun', query: 'raiden_shogun', waifuTag: 'raiden-shogun' },
-  { id: 'makima', label: 'Makima', query: 'makima_(chainsaw_man)', waifuTag: 'waifu' },
-  { id: 'zero-two', label: 'Zero Two', query: 'zero_two_(darling_in_the_franxx)', waifuTag: 'waifu' },
-  { id: 'rem', label: 'Rem', query: 'rem_(re:zero)', waifuTag: 'maid' },
-  { id: 'hu-tao', label: 'Hu Tao', query: 'hu_tao_(genshin_impact)', waifuTag: 'waifu' },
-  { id: 'yorha-2b', label: '2B (NieR)', query: '2b_(nier:automata)', waifuTag: 'waifu' },
-  { id: 'marin', label: 'Marin Kitagawa', query: 'kitagawa_marin', waifuTag: 'marin-kitagawa' },
-  { id: 'maid', label: 'Maid', query: 'maid', waifuTag: 'maid' },
-  { id: 'neko', label: 'Neko', query: 'cat_girl', waifuTag: 'neko' },
-  { id: 'kitsune', label: 'Kitsune', query: 'fox_girl', waifuTag: 'waifu' },
-  { id: 'succubus', label: 'Succubus', query: 'succubus', waifuTag: 'hentai' },
+  { id: '', label: 'Топ недели', fandom: 'Все фандомы', query: '', waifuTag: 'waifu', popularity: 100 },
+  { id: 'raiden-shogun', label: 'Raiden Shogun', fandom: 'Genshin Impact', query: 'raiden_shogun', waifuTag: 'raiden-shogun', popularity: 98 },
+  { id: 'hu-tao', label: 'Hu Tao', fandom: 'Genshin Impact', query: 'hu_tao_(genshin_impact)', waifuTag: 'waifu', popularity: 95 },
+  { id: 'makima', label: 'Makima', fandom: 'Chainsaw Man', query: 'makima_(chainsaw_man)', waifuTag: 'waifu', popularity: 96 },
+  { id: 'zero-two', label: 'Zero Two', fandom: 'Darling in the FranXX', query: 'zero_two_(darling_in_the_franxx)', waifuTag: 'waifu', popularity: 94 },
+  { id: 'rem', label: 'Rem', fandom: 'Re:Zero', query: 'rem_(re:zero)', waifuTag: 'maid', popularity: 93 },
+  { id: 'yorha-2b', label: '2B', fandom: 'NieR:Automata', query: '2b_(nier:automata)', waifuTag: 'waifu', popularity: 97 },
+  { id: 'marin', label: 'Marin Kitagawa', fandom: 'My Dress-Up Darling', query: 'kitagawa_marin', waifuTag: 'marin-kitagawa', popularity: 92 },
+  { id: 'asuka', label: 'Asuka Langley', fandom: 'Evangelion', query: 'souryuu_asuka_langley', waifuTag: 'waifu', popularity: 90 },
+  { id: 'yori', label: 'Yor Forger', fandom: 'Spy x Family', query: 'yor_forger', waifuTag: 'waifu', popularity: 91 },
+  { id: 'frieren', label: 'Frieren', fandom: 'Frieren', query: 'frieren', waifuTag: 'waifu', popularity: 89 },
+  { id: 'miku', label: 'Hatsune Miku', fandom: 'Vocaloid', query: 'hatsune_miku', waifuTag: 'waifu', popularity: 95 },
+];
+
+export const PREFERENCE_TAGS = [
+  { id: 'maid', label: 'Горничная (Maid)' },
+  { id: 'cat_girl', label: 'Кошкодевочка (Neko)' },
+  { id: 'fox_girl', label: 'Кицунэ (Fox)' },
+  { id: 'succubus', label: 'Суккуб' },
+  { id: 'elf', label: 'Эльфийка' },
+  { id: 'demon_girl', label: 'Демонесса' },
+  { id: 'thighhighs', label: 'Чулки (Thighhighs)' },
+  { id: 'lingerie', label: 'Нижнее бельё' },
+  { id: 'swimsuit', label: 'Купальник' },
+  { id: 'school_uniform', label: 'Школьная форма' },
+  { id: 'bunny_girl', label: 'Банни-гёрл' },
+  { id: 'yuri', label: 'Юри (Yuri)' },
+  { id: 'futanari', label: 'Футанари' },
+  { id: 'bondage', label: 'Бондаж' },
+  { id: 'monster_girl', label: 'Монстр-гёрл' },
 ];
 
 async function fetchFromWaifuIm({ tag = 'waifu', nsfw = true }) {
@@ -38,9 +56,10 @@ async function fetchFromWaifuIm({ tag = 'waifu', nsfw = true }) {
   }));
 }
 
-async function fetchFromDanbooru({ tag = '', nsfw = true, page = 1 }) {
+async function fetchFromDanbooru({ tags = [], nsfw = true, page = 1 }) {
   const ratingTag = nsfw ? 'rating:explicit,questionable' : 'rating:general,sensitive';
-  const searchTag = tag ? `${tag} ${ratingTag} order:score` : `${ratingTag} order:score`;
+  const cleanTags = tags.filter(Boolean).slice(0, 2); // Danbooru free API ограничивает до 2 тегов + рейтинг
+  const searchTag = [...cleanTags, ratingTag, 'order:score'].join(' ');
   const url = `https://danbooru.donmai.us/posts.json?tags=${encodeURIComponent(
     searchTag
   )}&limit=24&page=${page}`;
@@ -55,7 +74,7 @@ async function fetchFromDanbooru({ tag = '', nsfw = true, page = 1 }) {
       id: `db-${p.id}`,
       title:
         p.tag_string_character?.split(' ')[0]?.replace(/_/g, ' ') ||
-        tag.replace(/_/g, ' ') ||
+        cleanTags[0]?.replace(/_/g, ' ') ||
         `Art #${p.id}`,
       author: p.tag_string_artist?.split(' ')[0]?.replace(/_/g, ' ') || 'Artist',
       tags: (p.tag_string_general || '').split(' ').filter(Boolean).slice(0, 5),
@@ -69,18 +88,24 @@ async function fetchFromDanbooru({ tag = '', nsfw = true, page = 1 }) {
     }));
 }
 
-export async function fetchOnlineArts({ tag = '', waifuTag = 'waifu', nsfw = true, page = 1 } = {}) {
-  // Если выбран конкретный персонаж/поиск — сначала пробуем Danbooru (с сортировкой по рейтингу order:score)
-  if (tag) {
+export async function fetchOnlineArts({
+  charQuery = '',
+  prefTags = [],
+  waifuTag = 'waifu',
+  nsfw = true,
+  page = 1,
+} = {}) {
+  const combinedTags = [charQuery, ...prefTags].filter(Boolean);
+
+  if (combinedTags.length > 0) {
     try {
-      const dbArts = await fetchFromDanbooru({ tag, nsfw, page });
+      const dbArts = await fetchFromDanbooru({ tags: combinedTags, nsfw, page });
       if (dbArts.length > 0) return dbArts;
     } catch {
-      // fallback to waifu.im
+      // fallback
     }
   }
 
-  // Основной быстрый источник без CORS-проблем — Waifu.im
   try {
     const wiArts = await fetchFromWaifuIm({ tag: waifuTag || 'waifu', nsfw });
     if (wiArts.length > 0) return wiArts;
@@ -88,9 +113,8 @@ export async function fetchOnlineArts({ tag = '', waifuTag = 'waifu', nsfw = tru
     // ignore
   }
 
-  // Последний шанс — Danbooru без тега
   try {
-    const dbArts = await fetchFromDanbooru({ tag: '', nsfw, page });
+    const dbArts = await fetchFromDanbooru({ tags: [], nsfw, page });
     if (dbArts.length > 0) return dbArts;
   } catch {
     // ignore

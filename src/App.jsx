@@ -12,11 +12,12 @@ import {
   ImageOff,
   RefreshCw,
   Users,
+  SlidersHorizontal,
 } from 'lucide-react';
 import UploadModal from './components/UploadModal';
 import LightboxModal from './components/LightboxModal';
 import { getLocalArts, saveLocalArts } from './fallbackData';
-import { CHARACTERS, fetchOnlineArts } from './services/artApi';
+import { CHARACTERS, PREFERENCE_TAGS, fetchOnlineArts } from './services/artApi';
 
 export default function App() {
   const [arts, setArts] = useState([]);
@@ -26,6 +27,15 @@ export default function App() {
 
   const [search, setSearch] = useState('');
   const [selectedChar, setSelectedChar] = useState(CHARACTERS[0]);
+  const [charSort, setCharSort] = useState('popular'); // 'popular' | 'alpha' | 'fandom'
+  const [showPrefs, setShowPrefs] = useState(false);
+  const [prefTags, setPrefTags] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('hs_prefs') || '[]');
+    } catch {
+      return [];
+    }
+  });
   const [nsfw, setNsfw] = useState(true);
   const [sort, setSort] = useState('newest');
   const [viewMode, setViewMode] = useState('all'); // 'all' | 'favorites'
@@ -49,6 +59,26 @@ export default function App() {
     }
   });
 
+  const sortedCharacters = useMemo(() => {
+    const [first, ...rest] = CHARACTERS;
+    const sorted = [...rest].sort((a, b) => {
+      if (charSort === 'alpha') return a.label.localeCompare(b.label);
+      if (charSort === 'fandom') return a.fandom.localeCompare(b.fandom);
+      return b.popularity - a.popularity;
+    });
+    return [first, ...sorted];
+  }, [charSort]);
+
+  const togglePrefTag = (tagId) => {
+    setPrefTags((prev) => {
+      const next = prev.includes(tagId)
+        ? prev.filter((t) => t !== tagId)
+        : [...prev, tagId];
+      localStorage.setItem('hs_prefs', JSON.stringify(next));
+      return next;
+    });
+  };
+
   const activeQuery = useMemo(() => {
     if (search.trim()) {
       return search.trim().toLowerCase().replace(/\s+/g, '_');
@@ -63,7 +93,8 @@ export default function App() {
 
       try {
         const online = await fetchOnlineArts({
-          tag: activeQuery,
+          charQuery: activeQuery,
+          prefTags,
           waifuTag: search.trim() ? 'waifu' : selectedChar.waifuTag,
           nsfw,
           page: pageNum,
@@ -87,7 +118,7 @@ export default function App() {
         setLoadingMore(false);
       }
     },
-    [activeQuery, nsfw]
+    [activeQuery, prefTags, nsfw, search, selectedChar.waifuTag]
   );
 
   useEffect(() => {
@@ -249,14 +280,81 @@ export default function App() {
 
       {/* Панель выбора персонажей и сортировки */}
       <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6">
-        <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-          <Users className="h-3.5 w-3.5 text-pink-400" />
-          <span>Выбор персонажа / категории</span>
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <Users className="h-3.5 w-3.5 text-pink-400" />
+            <span>Каталог персонажей</span>
+            <select
+              value={charSort}
+              onChange={(e) => setCharSort(e.target.value)}
+              className="ml-2 rounded-lg border border-zinc-800 bg-[#12121c] px-2 py-1 text-[11px] font-medium normal-case text-zinc-300 outline-none focus:border-pink-500"
+            >
+              <option value="popular">По популярности</option>
+              <option value="alpha">По алфавиту (A–Z)</option>
+              <option value="fandom">По фандому</option>
+            </select>
+          </div>
+
+          <button
+            onClick={() => setShowPrefs((v) => !v)}
+            className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+              showPrefs || prefTags.length > 0
+                ? 'border-pink-500/60 bg-pink-500/15 text-pink-300'
+                : 'border-zinc-800 bg-[#12121c] text-zinc-300 hover:border-zinc-700'
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>Мои вкусы / Теги</span>
+            {prefTags.length > 0 && (
+              <span className="rounded-full bg-pink-500 px-1.5 py-0.5 text-[10px] text-white">
+                {prefTags.length}
+              </span>
+            )}
+          </button>
         </div>
+
+        {showPrefs && (
+          <div className="mb-4 rounded-2xl border border-zinc-800 bg-[#12121c]/90 p-4">
+            <div className="mb-2.5 flex items-center justify-between">
+              <p className="text-xs font-semibold text-zinc-300">
+                Отметьте, что вам нравится (сохраняется автоматически):
+              </p>
+              {prefTags.length > 0 && (
+                <button
+                  onClick={() => {
+                    setPrefTags([]);
+                    localStorage.setItem('hs_prefs', '[]');
+                  }}
+                  className="text-xs text-zinc-400 hover:text-pink-400"
+                >
+                  Сбросить всё
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {PREFERENCE_TAGS.map((tag) => {
+                const active = prefTags.includes(tag.id);
+                return (
+                  <button
+                    key={tag.id}
+                    onClick={() => togglePrefTag(tag.id)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                      active
+                        ? 'bg-gradient-to-r from-pink-500 to-violet-600 text-white shadow-sm shadow-pink-500/30'
+                        : 'border border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:border-pink-500/40 hover:text-zinc-200'
+                    }`}
+                  >
+                    {tag.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            {CHARACTERS.map((char) => {
+            {sortedCharacters.map((char) => {
               const isActive = !search.trim() && selectedChar.id === char.id;
               return (
                 <button
@@ -271,6 +369,7 @@ export default function App() {
                       ? 'bg-gradient-to-r from-pink-500 to-violet-600 text-white shadow-md shadow-pink-500/30'
                       : 'border border-zinc-800 bg-[#12121c] text-zinc-300 hover:border-pink-500/40 hover:text-pink-300'
                   }`}
+                  title={char.fandom}
                 >
                   {char.label}
                 </button>
