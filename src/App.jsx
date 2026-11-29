@@ -64,6 +64,7 @@ export default function App() {
       try {
         const online = await fetchOnlineArts({
           tag: activeQuery,
+          waifuTag: search.trim() ? 'waifu' : selectedChar.waifuTag,
           nsfw,
           page: pageNum,
         });
