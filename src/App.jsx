@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import UploadModal from './components/UploadModal';
 import LightboxModal from './components/LightboxModal';
+import { getLocalArts, saveLocalArts } from './fallbackData';
 
 export default function App() {
   const [arts, setArts] = useState([]);
@@ -56,14 +57,50 @@ export default function App() {
         fetch('/api/tags'),
       ]);
 
-      if (artsRes.ok) {
+      if (artsRes.ok && tagsRes.ok) {
         setArts(await artsRes.json());
-      }
-      if (tagsRes.ok) {
         setTags(await tagsRes.json());
+        return;
       }
-    } catch (err) {
-      console.error('Ошибка загрузки галереи:', err);
+      throw new Error('API unavailable');
+    } catch {
+      let local = getLocalArts();
+      const q = search.trim().toLowerCase();
+      if (q) {
+        local = local.filter(
+          (a) =>
+            a.title.toLowerCase().includes(q) ||
+            a.author.toLowerCase().includes(q) ||
+            (a.description || '').toLowerCase().includes(q) ||
+            a.tags.some((t) => t.toLowerCase().includes(q))
+        );
+      }
+      if (activeTag) {
+        local = local.filter((a) =>
+          a.tags.some((t) => t.toLowerCase() === activeTag.toLowerCase())
+        );
+      }
+      if (sort === 'popular') {
+        local = [...local].sort((a, b) => b.likes - a.likes);
+      } else if (sort === 'title') {
+        local = [...local].sort((a, b) => a.title.localeCompare(b.title));
+      } else {
+        local = [...local].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
+      setArts(local);
+
+      const counts = {};
+      for (const art of getLocalArts()) {
+        for (const t of art.tags) {
+          const n = t.toLowerCase();
+          counts[n] = (counts[n] || 0) + 1;
+        }
+      }
+      setTags(
+        Object.entries(counts)
+          .map(([name, count]) => ({ name, count }))
+          .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+      );
     } finally {
       setLoading(false);
     }
