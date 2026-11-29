@@ -17,7 +17,7 @@ import {
 import UploadModal from './components/UploadModal';
 import LightboxModal from './components/LightboxModal';
 import { getLocalArts, saveLocalArts } from './fallbackData';
-import { CHARACTERS, PREFERENCE_TAGS, fetchOnlineArts } from './services/artApi';
+import { CHARACTERS, PREFERENCE_GROUPS, fetchOnlineArts } from './services/artApi';
 
 export default function App() {
   const [arts, setArts] = useState([]);
@@ -314,40 +314,52 @@ export default function App() {
         </div>
 
         {showPrefs && (
-          <div className="mb-4 rounded-2xl border border-zinc-800 bg-[#12121c]/90 p-4">
-            <div className="mb-2.5 flex items-center justify-between">
-              <p className="text-xs font-semibold text-zinc-300">
-                Отметьте, что вам нравится (сохраняется автоматически):
-              </p>
+          <div className="mb-5 rounded-2xl border border-zinc-800/90 bg-[#12121c]/95 p-5 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between border-b border-zinc-800/80 pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-white">Умный фильтр предпочтений</h3>
+                <p className="text-xs text-zinc-400">
+                  Отметьте позы, одежду, фетиши и детали — лента подстроится автоматически
+                </p>
+              </div>
               {prefTags.length > 0 && (
                 <button
                   onClick={() => {
                     setPrefTags([]);
                     localStorage.setItem('hs_prefs', '[]');
                   }}
-                  className="text-xs text-zinc-400 hover:text-pink-400"
+                  className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-pink-500/50 hover:text-pink-400"
                 >
-                  Сбросить всё
+                  Сбросить ({prefTags.length})
                 </button>
               )}
             </div>
-            <div className="flex flex-wrap gap-2">
-              {PREFERENCE_TAGS.map((tag) => {
-                const active = prefTags.includes(tag.id);
-                return (
-                  <button
-                    key={tag.id}
-                    onClick={() => togglePrefTag(tag.id)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                      active
-                        ? 'bg-gradient-to-r from-pink-500 to-violet-600 text-white shadow-sm shadow-pink-500/30'
-                        : 'border border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:border-pink-500/40 hover:text-zinc-200'
-                    }`}
-                  >
-                    {tag.label}
-                  </button>
-                );
-              })}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {PREFERENCE_GROUPS.map((group) => (
+                <div key={group.title} className="space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-pink-400">
+                    {group.title}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {group.items.map((tag) => {
+                      const active = prefTags.includes(tag.id);
+                      return (
+                        <button
+                          key={tag.id}
+                          onClick={() => togglePrefTag(tag.id)}
+                          className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                            active
+                              ? 'bg-gradient-to-r from-pink-500 to-violet-600 text-white shadow-sm shadow-pink-500/30'
+                              : 'border border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:border-pink-500/40 hover:text-zinc-200'
+                          }`}
+                        >
+                          {tag.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}

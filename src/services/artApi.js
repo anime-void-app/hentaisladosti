@@ -13,23 +13,59 @@ export const CHARACTERS = [
   { id: 'miku', label: 'Hatsune Miku', fandom: 'Vocaloid', query: 'hatsune_miku', waifuTag: 'waifu', popularity: 95 },
 ];
 
-export const PREFERENCE_TAGS = [
-  { id: 'maid', label: 'Горничная (Maid)' },
-  { id: 'cat_girl', label: 'Кошкодевочка (Neko)' },
-  { id: 'fox_girl', label: 'Кицунэ (Fox)' },
-  { id: 'succubus', label: 'Суккуб' },
-  { id: 'elf', label: 'Эльфийка' },
-  { id: 'demon_girl', label: 'Демонесса' },
-  { id: 'thighhighs', label: 'Чулки (Thighhighs)' },
-  { id: 'lingerie', label: 'Нижнее бельё' },
-  { id: 'swimsuit', label: 'Купальник' },
-  { id: 'school_uniform', label: 'Школьная форма' },
-  { id: 'bunny_girl', label: 'Банни-гёрл' },
-  { id: 'yuri', label: 'Юри (Yuri)' },
-  { id: 'futanari', label: 'Футанари' },
-  { id: 'bondage', label: 'Бондаж' },
-  { id: 'monster_girl', label: 'Монстр-гёрл' },
+export const PREFERENCE_GROUPS = [
+  {
+    title: 'Позы и действия',
+    items: [
+      { id: 'missionary', label: 'Миссионерская' },
+      { id: 'doggystyle', label: 'Сзади (Doggy)' },
+      { id: 'cowgirl_position', label: 'Наездница' },
+      { id: 'paizuri', label: 'Пайзури' },
+      { id: 'oral', label: 'Оральный' },
+      { id: 'anal', label: 'Анал' },
+      { id: 'spread_legs', label: 'Раздвинутые ноги' },
+    ],
+  },
+  {
+    title: 'Одежда и образы',
+    items: [
+      { id: 'maid', label: 'Горничная' },
+      { id: 'school_uniform', label: 'Школьная форма' },
+      { id: 'lingerie', label: 'Нижнее бельё' },
+      { id: 'swimsuit', label: 'Купальник' },
+      { id: 'thighhighs', label: 'Чулки' },
+      { id: 'bunny_girl', label: 'Банни-гёрл' },
+      { id: 'latex', label: 'Латекс' },
+      { id: 'nude', label: 'Полностью без одежды' },
+    ],
+  },
+  {
+    title: 'Фетиши и жанры',
+    items: [
+      { id: 'yuri', label: 'Юри' },
+      { id: 'futanari', label: 'Футанари' },
+      { id: 'bondage', label: 'Бондаж' },
+      { id: 'ahegao', label: 'Ахегао' },
+      { id: 'creampie', label: 'Кримпай' },
+      { id: 'tentacles', label: 'Тентакли' },
+    ],
+  },
+  {
+    title: 'Анатомия и расы',
+    items: [
+      { id: 'cat_girl', label: 'Кошкодевочка' },
+      { id: 'fox_girl', label: 'Кицунэ' },
+      { id: 'succubus', label: 'Суккуб' },
+      { id: 'elf', label: 'Эльфийка' },
+      { id: 'demon_girl', label: 'Демонесса' },
+      { id: 'large_breasts', label: 'Большая грудь' },
+      { id: 'small_breasts', label: 'Маленькая грудь' },
+      { id: 'thick_thighs', label: 'Пышные бёдра' },
+    ],
+  },
 ];
+
+export const PREFERENCE_TAGS = PREFERENCE_GROUPS.flatMap((g) => g.items);
 
 async function fetchFromWaifuIm({ tag = 'waifu', nsfw = true }) {
   const params = new URLSearchParams({
