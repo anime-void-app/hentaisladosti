@@ -146,7 +146,17 @@ export async function fetchOnlineArts({
       const dbArts = await fetchFromDanbooru({ tags: combinedTags, nsfw, page });
       if (dbArts.length > 0) return dbArts;
     } catch {
-      // fallback
+      // fallback to character-only search
+    }
+
+    // Если по комбинации (персонаж + тег) ничего не нашлось — ищем только по персонажу
+    if (charQuery && prefTags.length > 0) {
+      try {
+        const charOnly = await fetchFromDanbooru({ tags: [charQuery], nsfw, page });
+        if (charOnly.length > 0) return charOnly;
+      } catch {
+        // fallback
+      }
     }
   }
 
