@@ -95,19 +95,25 @@ async function fetchFromWaifuIm({ tag = 'waifu', nsfw = true }) {
 }
 
 async function fetchFromDanbooru({ tags = [], nsfw = true, page = 1 }) {
-  const ratingTag = nsfw ? 'rating:explicit,questionable' : 'rating:general,sensitive';
-  const cleanTags = tags.filter(Boolean).slice(0, 2); // Danbooru free API ограничивает до 2 тегов + рейтинг
-  const searchTag = [...cleanTags, ratingTag, 'order:score'].join(' ');
+  // Бесплатный Danbooru API разрешает максимум 2 тега в запросе
+  const cleanTags = tags.filter(Boolean).slice(0, 2);
+  const searchTag = cleanTags.join(' ');
   const url = `https://danbooru.donmai.us/posts.json?tags=${encodeURIComponent(
     searchTag
-  )}&limit=24&page=${page}`;
+  )}&limit=40&page=${page}`;
 
   const res = await fetch(url);
   if (!res.ok) throw new Error('danbooru failed');
   const posts = await res.json();
 
   return posts
-    .filter((p) => p.file_url && /\.(jpg|jpeg|png|webp|gif)$/i.test(p.file_url))
+    .filter((p) => {
+      if (!p.file_url || !/\.(jpg|jpeg|png|webp|gif)$/i.test(p.file_url)) return false;
+      if (nsfw) return p.rating === 'e' || p.rating === 'q';
+      return p.rating === 'g' || p.rating === 's';
+    })
+    .sort((a, b) => (b.score || 0) - (a.score || 0))
+    .slice(0, 24)
     .map((p) => ({
       id: `db-${p.id}`,
       title:

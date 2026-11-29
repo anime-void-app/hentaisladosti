@@ -191,7 +191,7 @@ export default function App() {
     loadArts(nextPage, true);
   };
 
-  const SidebarContent = () => (
+  const sidebarJsx = (
     <div className="flex h-full flex-col justify-between overflow-y-auto p-4">
       <div className="space-y-6">
         {/* Логотип */}
@@ -386,7 +386,7 @@ export default function App() {
     <div className="flex min-h-screen bg-[#09090f] text-zinc-100">
       {/* Десктопный сайдбар */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-zinc-800/80 bg-[#0d0d15] lg:block">
-        <SidebarContent />
+        {sidebarJsx}
       </aside>
 
       {/* Мобильный сайдбар */}
@@ -399,7 +399,7 @@ export default function App() {
             className="h-full w-72 border-r border-zinc-800 bg-[#0d0d15]"
             onClick={(e) => e.stopPropagation()}
           >
-            <SidebarContent />
+            {sidebarJsx}
           </aside>
         </div>
       )}
