@@ -38,6 +38,7 @@ export default function App() {
   });
   const [nsfw, setNsfw] = useState(true);
   const [sort, setSort] = useState('newest');
+  const [gridSize, setGridSize] = useState('compact'); // 'compact' | 'large'
   const [viewMode, setViewMode] = useState('all'); // 'all' | 'favorites'
 
   const [isUploadOpen, setIsUploadOpen] = useState(false);
@@ -391,6 +392,14 @@ export default function App() {
 
           <div className="flex shrink-0 items-center gap-1.5 self-end rounded-xl border border-zinc-800 bg-[#12121c] p-1 sm:self-auto">
             <button
+              onClick={() => setGridSize(gridSize === 'compact' ? 'large' : 'compact')}
+              className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+              title="Размер карточек"
+            >
+              {gridSize === 'compact' ? '5 в ряд' : '3 в ряд'}
+            </button>
+            <div className="h-4 w-px bg-zinc-800" />
+            <button
               onClick={() => setSort('newest')}
               className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
                 sort === 'newest'
@@ -452,7 +461,13 @@ export default function App() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 sm:gap-4">
+            <div
+              className={
+                gridSize === 'compact'
+                  ? 'grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 sm:gap-4'
+                  : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5'
+              }
+            >
               {displayedArts.map((art) => {
                 const isLiked = likedIds.includes(art.id);
                 const isFav = favoriteIds.includes(art.id);
