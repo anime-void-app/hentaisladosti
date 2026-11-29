@@ -38,6 +38,7 @@ export default function App() {
   });
   const [nsfw, setNsfw] = useState(true);
   const [sort, setSort] = useState('newest');
+  const [gridSize, setGridSize] = useState('compact'); // 'compact' | 'large'
   const [viewMode, setViewMode] = useState('all'); // 'all' | 'favorites'
 
   const [isUploadOpen, setIsUploadOpen] = useState(false);
@@ -391,6 +392,14 @@ export default function App() {
 
           <div className="flex shrink-0 items-center gap-1.5 self-end rounded-xl border border-zinc-800 bg-[#12121c] p-1 sm:self-auto">
             <button
+              onClick={() => setGridSize(gridSize === 'compact' ? 'large' : 'compact')}
+              className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+              title="Размер карточек"
+            >
+              {gridSize === 'compact' ? '5 в ряд' : '3 в ряд'}
+            </button>
+            <div className="h-4 w-px bg-zinc-800" />
+            <button
               onClick={() => setSort('newest')}
               className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
                 sort === 'newest'
@@ -430,11 +439,11 @@ export default function App() {
       {/* Сетка артов */}
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         {loading ? (
-          <div className="columns-1 gap-5 sm:columns-2 lg:columns-3 xl:columns-4">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 sm:gap-4">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
               <div
                 key={n}
-                className="mb-5 h-72 animate-pulse break-inside-avoid rounded-2xl border border-zinc-800/60 bg-[#12121c]"
+                className="aspect-[3/4] animate-pulse rounded-xl border border-zinc-800/60 bg-[#12121c]"
               />
             ))}
           </div>
@@ -452,7 +461,13 @@ export default function App() {
           </div>
         ) : (
           <>
-            <div className="columns-1 gap-5 sm:columns-2 lg:columns-3 xl:columns-4">
+            <div
+              className={
+                gridSize === 'compact'
+                  ? 'grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 sm:gap-4'
+                  : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5'
+              }
+            >
               {displayedArts.map((art) => {
                 const isLiked = likedIds.includes(art.id);
                 const isFav = favoriteIds.includes(art.id);
@@ -461,40 +476,39 @@ export default function App() {
                   <article
                     key={art.id}
                     onClick={() => setSelectedArtId(art.id)}
-                    className="group relative mb-5 cursor-pointer break-inside-avoid overflow-hidden rounded-2xl border border-zinc-800/80 bg-[#12121c] transition duration-300 hover:-translate-y-1 hover:border-pink-500/40 card-glow"
+                    className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-xl border border-zinc-800/80 bg-[#12121c] transition-colors hover:border-pink-500/60"
                   >
-                    <div className="relative overflow-hidden bg-zinc-950">
-                      <img
-                        src={art.imageUrl}
-                        alt={art.title}
-                        loading="lazy"
-                        className="w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                      />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090f]/80 via-transparent to-transparent opacity-0 transition group-hover:opacity-100" />
+                    <img
+                      src={art.imageUrl}
+                      alt={art.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
 
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleToggleFavorite(art.id);
-                        }}
-                        className={`absolute right-3 top-3 rounded-full p-2 backdrop-blur-md transition ${
-                          isFav
-                            ? 'bg-violet-600/90 text-white'
-                            : 'bg-black/50 text-zinc-300 opacity-0 group-hover:opacity-100 hover:bg-violet-600/80 hover:text-white'
-                        }`}
-                        title={isFav ? 'Убрать из избранного' : 'В избранное'}
-                      >
-                        <Bookmark className={`h-4 w-4 ${isFav ? 'fill-white' : ''}`} />
-                      </button>
-                    </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleToggleFavorite(art.id);
+                      }}
+                      className={`absolute right-2.5 top-2.5 rounded-full p-1.5 transition ${
+                        isFav
+                          ? 'bg-violet-600 text-white'
+                          : 'bg-black/60 text-zinc-300 opacity-0 group-hover:opacity-100 hover:bg-violet-600 hover:text-white'
+                      }`}
+                      title={isFav ? 'Убрать из избранного' : 'В избранное'}
+                    >
+                      <Bookmark className={`h-3.5 w-3.5 ${isFav ? 'fill-white' : ''}`} />
+                    </button>
 
-                    <div className="p-3.5">
-                      <div className="flex items-start justify-between gap-2">
+                    <div className="absolute inset-x-0 bottom-0 p-3">
+                      <div className="flex items-end justify-between gap-2">
                         <div className="min-w-0">
-                          <h3 className="truncate text-sm font-bold capitalize text-white group-hover:text-pink-300">
+                          <h3 className="truncate text-xs font-bold capitalize text-white sm:text-sm">
                             {art.title}
                           </h3>
-                          <p className="truncate text-xs text-zinc-400">by {art.author}</p>
+                          <p className="truncate text-[11px] text-zinc-400">{art.author}</p>
                         </div>
 
                         <button
@@ -502,34 +516,15 @@ export default function App() {
                             e.stopPropagation();
                             handleLike(art.id);
                           }}
-                          className={`flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium transition ${
+                          className={`flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
                             isLiked
-                              ? 'bg-pink-500/15 text-pink-400'
-                              : 'bg-zinc-900 text-zinc-400 hover:bg-pink-500/10 hover:text-pink-300'
+                              ? 'bg-pink-500 text-white'
+                              : 'bg-black/60 text-zinc-300 hover:bg-pink-500/80 hover:text-white'
                           }`}
                         >
-                          <Heart
-                            className={`h-3.5 w-3.5 ${
-                              isLiked ? 'fill-pink-500 text-pink-500' : ''
-                            }`}
-                          />
+                          <Heart className={`h-3 w-3 ${isLiked ? 'fill-white' : ''}`} />
                           <span>{art.likes}</span>
                         </button>
-                      </div>
-
-                      <div className="mt-2.5 flex flex-wrap gap-1">
-                        {art.tags.slice(0, 3).map((tag) => (
-                          <span
-                            key={tag}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSearch(tag);
-                            }}
-                            className="rounded-md bg-zinc-900 px-2 py-0.5 text-[11px] text-zinc-400 transition hover:bg-pink-500/15 hover:text-pink-300"
-                          >
-                            #{tag}
-                          </span>
-                        ))}
                       </div>
                     </div>
                   </article>

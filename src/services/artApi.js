@@ -3,6 +3,8 @@ export const CHARACTERS = [
   { id: 'raiden-shogun', label: 'Raiden Shogun', fandom: 'Genshin Impact', query: 'raiden_shogun', waifuTag: 'raiden-shogun', popularity: 98 },
   { id: 'hu-tao', label: 'Hu Tao', fandom: 'Genshin Impact', query: 'hu_tao_(genshin_impact)', waifuTag: 'waifu', popularity: 95 },
   { id: 'makima', label: 'Makima', fandom: 'Chainsaw Man', query: 'makima_(chainsaw_man)', waifuTag: 'waifu', popularity: 96 },
+  { id: 'kobeni', label: 'Kobeni', fandom: 'Chainsaw Man', query: 'higashiyama_kobeni', waifuTag: 'waifu', popularity: 94 },
+  { id: 'nahida', label: 'Nahida', fandom: 'Genshin Impact', query: 'nahida_(genshin_impact)', waifuTag: 'waifu', popularity: 95 },
   { id: 'zero-two', label: 'Zero Two', fandom: 'Darling in the FranXX', query: 'zero_two_(darling_in_the_franxx)', waifuTag: 'waifu', popularity: 94 },
   { id: 'rem', label: 'Rem', fandom: 'Re:Zero', query: 'rem_(re:zero)', waifuTag: 'maid', popularity: 93 },
   { id: 'yorha-2b', label: '2B', fandom: 'NieR:Automata', query: '2b_(nier:automata)', waifuTag: 'waifu', popularity: 97 },
@@ -117,8 +119,8 @@ async function fetchFromDanbooru({ tags = [], nsfw = true, page = 1 }) {
       description: p.tag_string_copyright
         ? `Фандом: ${p.tag_string_copyright.replace(/_/g, ' ')}`
         : '',
-      imageUrl: p.large_file_url || p.file_url,
-      fullUrl: p.file_url,
+      imageUrl: p.preview_file_url || p.large_file_url || p.file_url,
+      fullUrl: p.large_file_url || p.file_url,
       likes: p.fav_count || p.score || 0,
       createdAt: p.created_at || new Date().toISOString(),
     }));
