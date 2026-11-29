@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 780" width="600" height="780">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#3b0764" stop-opacity="1"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="780" fill="url(#g)"/>
+  <rect width="600" height="780" fill="url(#glow)"/>
+  <circle cx="300" cy="327.59999999999997" r="156" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+  <circle cx="300" cy="327.59999999999997" r="204.00000000000003" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1" stroke-dasharray="8 8"/>
+  <text x="50%" y="343.2" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="30" font-weight="800" letter-spacing="4">CYBER BUNNY 2099</text>
+  <text x="50%" y="390" text-anchor="middle" fill="rgba(255,255,255,0.72)" font-family="system-ui, sans-serif" font-size="14" font-weight="600" letter-spacing="3">SCI-FI • NEON</text>
+</svg>
