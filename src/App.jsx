@@ -129,7 +129,7 @@ export default function App() {
 
   useEffect(() => {
     setPage(1);
-    const timer = setTimeout(() => loadArts(1, false), 250);
+    const timer = setTimeout(() => loadArts(1, false), 500);
     return () => clearTimeout(timer);
   }, [loadArts]);
 
